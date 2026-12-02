@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Service tracking
+- Keep public service-link parsing and payload normalization in a browser-safe service module so legacy code/account/tenant links continue to work.
+- Fetch customer service records only after browser hydration, not during SSR, to keep link-specific personal data out of prerendered HTML.
