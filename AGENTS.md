@@ -32,3 +32,4 @@ use the editor.
 ## Service tracking
 - Keep public service-link parsing and payload normalization in a browser-safe service module so legacy code/account/tenant links continue to work.
 - Fetch customer service records only after browser hydration, not during SSR, to keep link-specific personal data out of prerendered HTML.
+- Show a clearly labeled example only when the URL has no job code; coded links must load their actual record or show an error, never substitute example customer data.

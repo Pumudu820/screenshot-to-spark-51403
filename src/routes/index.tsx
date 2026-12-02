@@ -1,23 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { ServiceProgressScreen } from "@/components/service-progress-screen";
+import { fetchServiceJob, trackingParams } from "@/lib/service-progress";
+import { exampleService } from "@/lib/example-service";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({ meta: [
+    { title: "Workroo | Your Vehicle Service Progress" },
+    { name: "description", content: "Follow your vehicle’s service, see technician updates and inspection photos, and check its collection status with Workroo." },
+    { property: "og:title", content: "Workroo | Your Vehicle Service Progress" },
+    { property: "og:description", content: "Your service, at a glance. Vehicle progress and updates from your workshop." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+  const [params, setParams] = useState<{ code: string; tenant: string } | null>(null);
+  useEffect(() => { setParams(trackingParams(window.location.search)); }, []);
+  const query = useQuery({
+    queryKey: ["service-progress", params?.code, params?.tenant],
+    queryFn: ({ signal }) => fetchServiceJob(params?.code ?? "", params?.tenant ?? "", signal),
+    enabled: Boolean(params?.code), retry: false, refetchInterval: 60_000, refetchOnWindowFocus: true,
+  });
+  const demo = params !== null && !params.code;
+  const job = demo ? exampleService : query.data ?? null;
+  return <ServiceProgressScreen key={job?.code ?? "loading"} job={job} demo={demo} loading={params === null || Boolean(params.code && query.isPending)} error={query.isError ? query.error.message : null} refreshing={query.isFetching} onRefresh={() => { void query.refetch(); }} />;
 }
